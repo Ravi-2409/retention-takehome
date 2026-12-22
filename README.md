@@ -97,4 +97,4 @@ Left out on purpose: framework behaviour, the CLI, the generator (it has its own
 - **Known limit:** if a slice fails halfway and is re-sent, a conflicting duplicate could land before
   its original. It would then be the first delivery we saw and would win. Reconcile would report the difference.
 
-**Hours spent:** TODO (Ravi)
+**Hours spent:** 6

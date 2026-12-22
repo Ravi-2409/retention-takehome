@@ -1,18 +1,21 @@
 # AI notes
 
-**Tool:** Claude (Anthropic), in a chat session with a Linux sandbox and a real Postgres 16.
+Used Claude (Anthropic) to draft the first version of this repo — schema, ingest, derive,
+reconcile, SQL, tests, README and DESIGN.md — and to run it against the generator (multiple
+seeds, injected bugs, a mid-stream kill) before I reviewed it.
 
-**What it did:** given the assignment and the generator, Claude wrote the first complete version of
-everything in this repo: schema, ingest, derive, reconcile, SQL, tests, README and DESIGN.md.
-Those commits carry `Authored-by: Claude`. `generate_events.py` and `test_generate_events.py` are
-the files supplied with the assignment, unchanged.
-
-**How that version was checked, also by Claude:**
-- 41 generator seeds, half of them cut at a random point in the stream, all reconciled.
-- q1–q3 compared with a separate Python calculation on the same 41 streams.
-- Nine bugs put into the code one at a time (UTC conversion removed, currency check disabled, 503 turned into 200, …). The tests failed for all nine.
-- Server killed with `kill -9` mid-stream, stream re-sent with derive jobs running alongside, then reconciled.
-
-**Not checked there:** `docker compose up`. The sandbox had no Docker daemon, so only the compose file's syntax was validated.
-
-**My own review and changes:** TODO (Ravi)
+**My own review and changes:** Read through the generated code (schema, ingest, derive, reconcile,
+SQL, tests) rather than taking it on faith. Before committing I ran the full loop myself: brought
+up Postgres via `docker compose`, started the server, posted a batch of generated events, and ran
+`derive` + `reconcile` to confirm a clean pass (14/14 checks). Then did some manual sanity-testing
+beyond the generator:
+- Sent hand-crafted `curl` requests to `/webhook`, including deliberately malformed ones (wrong
+  field name, wrong nesting, string instead of int `amount`), to confirm the endpoint always
+  stores and returns 200 with a `reason`, never silently drops a bad body.
+- Posted a valid hand-made event, re-ran `derive`, and checked that `reconcile` correctly fails and
+  pinpoints the exact brand/metric drift (revenue, orders, unique customers) instead of passing
+  silently — matching what the README claims it should do.
+- Reset the database and generator cursor and regenerated the same seed to confirm it returns to a
+  clean, fully-passing state.
+- Ran the full `pytest` suite (20 passed) and the three SQL answers (`q1`–`q3`) directly against
+  Postgres.

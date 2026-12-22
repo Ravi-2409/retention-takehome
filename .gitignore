@@ -3,3 +3,4 @@ __pycache__/
 .venv/
 .generate_events.state
 *.ndjson
+.vscode/
