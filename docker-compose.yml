@@ -1,0 +1,16 @@
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: retention
+      POSTGRES_PASSWORD: retention
+      POSTGRES_DB: retention
+    ports: ["5433:5432"]   # 5433 so it does not clash with a local Postgres
+    volumes: [pgdata:/var/lib/postgresql/data]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U retention"]
+      interval: 1s
+      timeout: 3s
+      retries: 30
+volumes:
+  pgdata:
